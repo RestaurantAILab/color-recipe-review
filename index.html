@@ -372,8 +372,6 @@
       <textarea id="rv-recipe-milktea" name="myRecipe" rows="4"></textarea>
     </div>
     <div class="rv-field">
-      <label class="rv-label" for="rv-cond-milktea">条件（例: アディクシーのみ）</label>
-      <input type="text" id="rv-cond-milktea" name="condition">
     </div>
     <div class="rv-field">
       <label class="rv-label" for="rv-wrong-milktea">ここがおかしい（なければ空欄でOK）</label>
@@ -559,8 +557,6 @@
       <textarea id="rv-recipe-silverash" name="myRecipe" rows="4"></textarea>
     </div>
     <div class="rv-field">
-      <label class="rv-label" for="rv-cond-silverash">条件（例: アディクシーのみ）</label>
-      <input type="text" id="rv-cond-silverash" name="condition">
     </div>
     <div class="rv-field">
       <label class="rv-label" for="rv-wrong-silverash">ここがおかしい（なければ空欄でOK）</label>
@@ -734,8 +730,6 @@
       <textarea id="rv-recipe-winered" name="myRecipe" rows="4"></textarea>
     </div>
     <div class="rv-field">
-      <label class="rv-label" for="rv-cond-winered">条件（例: アディクシーのみ）</label>
-      <input type="text" id="rv-cond-winered" name="condition">
     </div>
     <div class="rv-field">
       <label class="rv-label" for="rv-wrong-winered">ここがおかしい（なければ空欄でOK）</label>
@@ -919,8 +913,6 @@
       <textarea id="rv-recipe-lavenderpearl" name="myRecipe" rows="4"></textarea>
     </div>
     <div class="rv-field">
-      <label class="rv-label" for="rv-cond-lavenderpearl">条件（例: アディクシーのみ）</label>
-      <input type="text" id="rv-cond-lavenderpearl" name="condition">
     </div>
     <div class="rv-field">
       <label class="rv-label" for="rv-wrong-lavenderpearl">ここがおかしい（なければ空欄でOK）</label>
@@ -947,7 +939,7 @@
   'use strict';
   var API = 'https://color-recipe-review.vercel.app/api/submit';
   var DRAFT_PREFIX = 'crr-review-draft:';
-  var TEXT_FIELDS = ['myRecipe', 'condition', 'wrongPoints'];
+  var TEXT_FIELDS = ['myRecipe', 'wrongPoints'];
 
   function store() {
     try {
@@ -977,7 +969,7 @@
     if (!ls) return;
     try {
       var data = readForm(form);
-      if (!data.score && !data.myRecipe && !data.condition && !data.wrongPoints) {
+      if (!data.score && !data.myRecipe && !data.wrongPoints) {
         ls.removeItem(draftKey(form));
       } else {
         ls.setItem(draftKey(form), JSON.stringify(data));
@@ -1016,7 +1008,6 @@
       caseId: form.getAttribute('data-case-id'),
       score: Number(data.score),
       myRecipe: data.myRecipe || '',
-      condition: data.condition || '',
       wrongPoints: data.wrongPoints || ''
     };
     return fetch(API, {
