@@ -124,8 +124,71 @@
     border-radius: 10px; padding: 11px 12px; font-size: .9rem; font-weight: 600; margin: 0 0 8px;
   }
   .links a.gpt { background: #fff; border: 1px solid #cfd4db; color: #2f3640; }
-  .links a.notion { background: #2f7d4f; border: 1px solid #2f7d4f; color: #fff; }
   .totop { display: block; text-align: center; font-size: .8rem; color: #7c848f; text-decoration: none; margin-top: 6px; }
+
+
+  /* ---- インライン評価フォーム ---- */
+  .review {
+    background: #fff; border: 1px solid #e3e5ea; border-radius: 12px;
+    padding: 14px 13px 16px; margin: 18px 0 0;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .review .rv-title {
+    font-size: 1rem; font-weight: 700; color: #17321f; margin: 0 0 3px;
+    padding-bottom: 6px; border-bottom: 1px solid #e8eaee;
+  }
+  .review .rv-field { margin: 14px 0 0; }
+  .review .rv-label {
+    display: block; font-size: .88rem; font-weight: 600; color: #2f3640; margin: 0 0 2px;
+  }
+  .review .rv-req {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+    background: #2f7d4f; color: #fff; font-size: .68rem; font-weight: 600; vertical-align: 2px;
+  }
+  .review .rv-hint { font-size: .76rem; color: #7c848f; margin: 0 0 7px; line-height: 1.5; }
+  .review .rv-scores {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0;
+  }
+  .review .rv-chip { position: relative; display: block; margin: 0; }
+  .review .rv-chip input {
+    position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0;
+    top: 0; left: 0; cursor: pointer;
+  }
+  .review .rv-chip span {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; border: 1px solid #cfd4db; border-radius: 9px;
+    background: #f8f9fb; color: #2f3640; font-size: .95rem; font-weight: 600;
+    line-height: 1; user-select: none;
+  }
+  .review .rv-chip input:checked + span {
+    background: #2f7d4f; border-color: #2f7d4f; color: #fff;
+  }
+  .review .rv-chip input:focus-visible + span { outline: 2px solid #17321f; outline-offset: 2px; }
+  .review textarea, .review input[type="text"] {
+    display: block; width: 100%; max-width: 100%;
+    font-family: inherit; font-size: 16px; line-height: 1.6; color: #1d2025;
+    background: #fff; border: 1px solid #cfd4db; border-radius: 9px;
+    padding: 10px 11px; margin: 0;
+  }
+  .review textarea { resize: vertical; min-height: 84px; }
+  .review input[type="text"] { min-height: 44px; }
+  .review textarea:focus, .review input[type="text"]:focus {
+    outline: none; border-color: #2f7d4f; box-shadow: 0 0 0 2px rgba(47,125,79,.15);
+  }
+  .review .rv-submit {
+    display: block; width: 100%; margin: 18px 0 0;
+    background: #2f7d4f; border: 1px solid #2f7d4f; border-radius: 10px; color: #fff;
+    font-family: inherit; font-size: .95rem; font-weight: 700; line-height: 1.5;
+    padding: 12px 12px; min-height: 48px; cursor: pointer; -webkit-appearance: none;
+  }
+  .review .rv-submit:disabled { background: #9bb7a6; border-color: #9bb7a6; cursor: default; }
+  .review .rv-status {
+    margin: 10px 0 0; font-size: .85rem; line-height: 1.6; min-height: 0;
+    word-break: break-word; overflow-wrap: anywhere;
+  }
+  .review .rv-status:empty { display: none; }
+  .review .rv-status.ok { color: #1d6b3f; font-weight: 600; }
+  .review .rv-status.ng { color: #b42318; font-weight: 600; }
 
   footer.page { border-top: 1px solid #e0e3e8; padding-top: 14px; font-size: .8rem; color: #7c848f; text-align: center; }
 </style>
@@ -137,7 +200,7 @@
   <h1>カラーレシピ検証<br>（Ponさんレビュー用）</h1>
   <div class="lead">
     <p>プロンプト生成アプリで作ったプロンプトを、そのままChatGPTに投げた結果です。各色の会話とレシピをご確認ください。</p>
-    <p>写真は各色とも「今の髪」「なりたい色」の2枚を添付しています。評価の記入は各セクション末尾のリンクからNotionの評価欄へお願いします。</p>
+    <p>写真は各色とも「今の髪」「なりたい色」の2枚を添付しています。評価は各レシピの下にある評価欄からそのまま送信できます。</p>
   </div>
 
   <nav class="toc">
@@ -285,9 +348,43 @@
     </div>
   </div>
 
+  <form class="review" data-case-id="01 ミルクティー" novalidate>
+    <p class="rv-title">このレシピの評価</p>
+    <div class="rv-field">
+      <span class="rv-label" id="lb-score-milktea">点数（0〜10）<span class="rv-req">必須</span></span>
+      <p class="rv-hint">0 = 使えない / 10 = そのまま使える</p>
+      <div class="rv-scores" role="radiogroup" aria-labelledby="lb-score-milktea">
+        <label class="rv-chip"><input type="radio" name="score" value="0"><span>0</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="1"><span>1</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="2"><span>2</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="3"><span>3</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="4"><span>4</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="5"><span>5</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="6"><span>6</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="7"><span>7</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="8"><span>8</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="9"><span>9</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="10"><span>10</span></label>
+      </div>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-recipe-milktea">僕だったらこうする（調合）</label>
+      <textarea id="rv-recipe-milktea" name="myRecipe" rows="4"></textarea>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-cond-milktea">条件（例: アディクシーのみ）</label>
+      <input type="text" id="rv-cond-milktea" name="condition">
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-wrong-milktea">ここがおかしい（なければ空欄でOK）</label>
+      <textarea id="rv-wrong-milktea" name="wrongPoints" rows="4"></textarea>
+    </div>
+    <button type="submit" class="rv-submit">この評価を送信</button>
+    <p class="rv-status" role="status" aria-live="polite"></p>
+  </form>
+
   <div class="links">
     <a class="gpt" href="https://chatgpt.com/share/6a8dbd8f-18f0-83ee-8159-5e862642101a" target="_blank" rel="noopener noreferrer">ChatGPTで開く</a>
-    <a class="notion" href="https://app.notion.com/p/3c8bf91a571680b6b3b1dd21e820aed2" target="_blank" rel="noopener noreferrer">評価の記入はNotionの評価欄へ</a>
     <a class="totop" href="#top">↑ 目次に戻る</a>
   </div>
 </section>
@@ -438,9 +535,43 @@
     </div>
   </div>
 
+  <form class="review" data-case-id="02 シルバーアッシュ" novalidate>
+    <p class="rv-title">このレシピの評価</p>
+    <div class="rv-field">
+      <span class="rv-label" id="lb-score-silverash">点数（0〜10）<span class="rv-req">必須</span></span>
+      <p class="rv-hint">0 = 使えない / 10 = そのまま使える</p>
+      <div class="rv-scores" role="radiogroup" aria-labelledby="lb-score-silverash">
+        <label class="rv-chip"><input type="radio" name="score" value="0"><span>0</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="1"><span>1</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="2"><span>2</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="3"><span>3</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="4"><span>4</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="5"><span>5</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="6"><span>6</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="7"><span>7</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="8"><span>8</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="9"><span>9</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="10"><span>10</span></label>
+      </div>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-recipe-silverash">僕だったらこうする（調合）</label>
+      <textarea id="rv-recipe-silverash" name="myRecipe" rows="4"></textarea>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-cond-silverash">条件（例: アディクシーのみ）</label>
+      <input type="text" id="rv-cond-silverash" name="condition">
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-wrong-silverash">ここがおかしい（なければ空欄でOK）</label>
+      <textarea id="rv-wrong-silverash" name="wrongPoints" rows="4"></textarea>
+    </div>
+    <button type="submit" class="rv-submit">この評価を送信</button>
+    <p class="rv-status" role="status" aria-live="polite"></p>
+  </form>
+
   <div class="links">
     <a class="gpt" href="https://chatgpt.com/share/6a8dbd7b-414c-83ee-b1b2-bfd9fd8171f7" target="_blank" rel="noopener noreferrer">ChatGPTで開く</a>
-    <a class="notion" href="https://app.notion.com/p/3c8bf91a571680b6b3b1dd21e820aed2" target="_blank" rel="noopener noreferrer">評価の記入はNotionの評価欄へ</a>
     <a class="totop" href="#top">↑ 目次に戻る</a>
   </div>
 </section>
@@ -579,9 +710,43 @@
     </div>
   </div>
 
+  <form class="review" data-case-id="03 ワインレッド" novalidate>
+    <p class="rv-title">このレシピの評価</p>
+    <div class="rv-field">
+      <span class="rv-label" id="lb-score-winered">点数（0〜10）<span class="rv-req">必須</span></span>
+      <p class="rv-hint">0 = 使えない / 10 = そのまま使える</p>
+      <div class="rv-scores" role="radiogroup" aria-labelledby="lb-score-winered">
+        <label class="rv-chip"><input type="radio" name="score" value="0"><span>0</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="1"><span>1</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="2"><span>2</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="3"><span>3</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="4"><span>4</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="5"><span>5</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="6"><span>6</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="7"><span>7</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="8"><span>8</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="9"><span>9</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="10"><span>10</span></label>
+      </div>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-recipe-winered">僕だったらこうする（調合）</label>
+      <textarea id="rv-recipe-winered" name="myRecipe" rows="4"></textarea>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-cond-winered">条件（例: アディクシーのみ）</label>
+      <input type="text" id="rv-cond-winered" name="condition">
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-wrong-winered">ここがおかしい（なければ空欄でOK）</label>
+      <textarea id="rv-wrong-winered" name="wrongPoints" rows="4"></textarea>
+    </div>
+    <button type="submit" class="rv-submit">この評価を送信</button>
+    <p class="rv-status" role="status" aria-live="polite"></p>
+  </form>
+
   <div class="links">
     <a class="gpt" href="https://chatgpt.com/share/6a8dbd67-b4b8-83e9-8d1c-b643a94ecba4" target="_blank" rel="noopener noreferrer">ChatGPTで開く</a>
-    <a class="notion" href="https://app.notion.com/p/3c8bf91a571680b6b3b1dd21e820aed2" target="_blank" rel="noopener noreferrer">評価の記入はNotionの評価欄へ</a>
     <a class="totop" href="#top">↑ 目次に戻る</a>
   </div>
 </section>
@@ -730,9 +895,43 @@
     </div>
   </div>
 
+  <form class="review" data-case-id="04 ラベンダーパール" novalidate>
+    <p class="rv-title">このレシピの評価</p>
+    <div class="rv-field">
+      <span class="rv-label" id="lb-score-lavenderpearl">点数（0〜10）<span class="rv-req">必須</span></span>
+      <p class="rv-hint">0 = 使えない / 10 = そのまま使える</p>
+      <div class="rv-scores" role="radiogroup" aria-labelledby="lb-score-lavenderpearl">
+        <label class="rv-chip"><input type="radio" name="score" value="0"><span>0</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="1"><span>1</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="2"><span>2</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="3"><span>3</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="4"><span>4</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="5"><span>5</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="6"><span>6</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="7"><span>7</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="8"><span>8</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="9"><span>9</span></label>
+        <label class="rv-chip"><input type="radio" name="score" value="10"><span>10</span></label>
+      </div>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-recipe-lavenderpearl">僕だったらこうする（調合）</label>
+      <textarea id="rv-recipe-lavenderpearl" name="myRecipe" rows="4"></textarea>
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-cond-lavenderpearl">条件（例: アディクシーのみ）</label>
+      <input type="text" id="rv-cond-lavenderpearl" name="condition">
+    </div>
+    <div class="rv-field">
+      <label class="rv-label" for="rv-wrong-lavenderpearl">ここがおかしい（なければ空欄でOK）</label>
+      <textarea id="rv-wrong-lavenderpearl" name="wrongPoints" rows="4"></textarea>
+    </div>
+    <button type="submit" class="rv-submit">この評価を送信</button>
+    <p class="rv-status" role="status" aria-live="polite"></p>
+  </form>
+
   <div class="links">
     <a class="gpt" href="https://chatgpt.com/share/6a8dbd48-28f4-83ee-baec-71f6459eaa25" target="_blank" rel="noopener noreferrer">ChatGPTで開く</a>
-    <a class="notion" href="https://app.notion.com/p/3c8bf91a571680b6b3b1dd21e820aed2" target="_blank" rel="noopener noreferrer">評価の記入はNotionの評価欄へ</a>
     <a class="totop" href="#top">↑ 目次に戻る</a>
   </div>
 </section>
@@ -742,5 +941,131 @@
 </footer>
 
 </div>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://color-recipe-review.vercel.app/api/submit';
+  var DRAFT_PREFIX = 'crr-review-draft:';
+  var TEXT_FIELDS = ['myRecipe', 'condition', 'wrongPoints'];
+
+  function store() {
+    try {
+      var s = window.localStorage;
+      s.setItem('crr-test', '1');
+      s.removeItem('crr-test');
+      return s;
+    } catch (e) {
+      return null;
+    }
+  }
+  var ls = store();
+
+  function draftKey(form) { return DRAFT_PREFIX + form.getAttribute('data-case-id'); }
+
+  function readForm(form) {
+    var checked = form.querySelector('input[name="score"]:checked');
+    var data = { score: checked ? checked.value : '' };
+    TEXT_FIELDS.forEach(function (name) {
+      var el = form.elements[name];
+      data[name] = el ? el.value : '';
+    });
+    return data;
+  }
+
+  function saveDraft(form) {
+    if (!ls) return;
+    try {
+      var data = readForm(form);
+      if (!data.score && !data.myRecipe && !data.condition && !data.wrongPoints) {
+        ls.removeItem(draftKey(form));
+      } else {
+        ls.setItem(draftKey(form), JSON.stringify(data));
+      }
+    } catch (e) { /* 保存できなくても動作は継続 */ }
+  }
+
+  function restoreDraft(form) {
+    if (!ls) return;
+    try {
+      var raw = ls.getItem(draftKey(form));
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      if (data.score !== '' && data.score != null) {
+        var radio = form.querySelector('input[name="score"][value="' + String(data.score) + '"]');
+        if (radio) radio.checked = true;
+      }
+      TEXT_FIELDS.forEach(function (name) {
+        var el = form.elements[name];
+        if (el && typeof data[name] === 'string') el.value = data[name];
+      });
+    } catch (e) { /* 壊れた下書きは無視 */ }
+  }
+
+  function setStatus(form, text, kind) {
+    var el = form.querySelector('.rv-status');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'rv-status' + (kind ? ' ' + kind : '');
+  }
+
+  function submitReview(form) {
+    var data = readForm(form);
+    var payload = {
+      caseId: form.getAttribute('data-case-id'),
+      score: Number(data.score),
+      myRecipe: data.myRecipe || '',
+      condition: data.condition || '',
+      wrongPoints: data.wrongPoints || ''
+    };
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok || !body.ok) {
+          var msg = body && body.details && body.details.join
+            ? body.details.join(' / ')
+            : (body && body.error) || ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        return body;
+      });
+    });
+  }
+
+  var forms = document.querySelectorAll('form.review');
+  Array.prototype.forEach.call(forms, function (form) {
+    restoreDraft(form);
+    form.addEventListener('input', function () { saveDraft(form); });
+    form.addEventListener('change', function () { saveDraft(form); });
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var btn = form.querySelector('.rv-submit');
+      if (btn && btn.disabled) return;
+
+      if (!form.querySelector('input[name="score"]:checked')) {
+        setStatus(form, '点数（0〜10）を選んでください。', 'ng');
+        return;
+      }
+
+      var label = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '送信中…'; }
+      setStatus(form, '送信中…', '');
+
+      submitReview(form).then(function () {
+        setStatus(form, '送信しました。ありがとうございます！', 'ok');
+      }).catch(function (err) {
+        setStatus(form, '送信に失敗しました: ' + (err && err.message ? err.message : '不明なエラー') + ' — もう一度お試しください。', 'ng');
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
