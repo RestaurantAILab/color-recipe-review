@@ -1,6 +1,5 @@
-import { randomBytes } from 'node:crypto';
-import { put } from '@vercel/blob';
 import { applyCors, readJsonBody } from './_lib/http.js';
+import { sql } from './_lib/db.js';
 
 const MAX_ID = 200;
 const MAX_TEXT = 5000;
@@ -21,6 +20,7 @@ function optionalText(value, field, errors) {
 
 export default async function handler(req, res) {
   applyCors(req, res, 'POST');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -53,6 +53,7 @@ export default async function handler(req, res) {
   } else {
     score = typeof rawScore === 'number' ? rawScore : Number(rawScore);
     if (!Number.isFinite(score)) errors.push('score must be a number');
+    else if (!Number.isInteger(score)) errors.push('score must be an integer');
     else if (score < 0 || score > 10) errors.push('score must be between 0 and 10');
   }
 
@@ -65,19 +66,20 @@ export default async function handler(req, res) {
     return;
   }
 
-  const submittedAt = new Date().toISOString();
-  const record = { caseId, score, myRecipe, condition, wrongPoints, submittedAt };
-  const pathname = `reviews/${submittedAt}-${randomBytes(8).toString('hex')}.json`;
-
   try {
-    const blob = await put(pathname, JSON.stringify(record), {
-      access: 'private',
-      contentType: 'application/json',
-      addRandomSuffix: false,
+    const rows = await sql`
+      INSERT INTO reviews (case_id, score, my_recipe, condition, wrong_points)
+      VALUES (${caseId}, ${score}, ${myRecipe}, ${condition}, ${wrongPoints})
+      RETURNING id, submitted_at
+    `;
+    const row = rows[0];
+    res.status(200).json({
+      ok: true,
+      id: String(row.id),
+      submittedAt: new Date(row.submitted_at).toISOString(),
     });
-    res.status(200).json({ ok: true, id: blob.pathname, submittedAt });
   } catch (err) {
-    console.error('blob put failed', err);
+    console.error('insert failed', err);
     res.status(500).json({ ok: false, error: 'storage_failed' });
   }
 }
